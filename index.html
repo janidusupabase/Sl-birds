@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SL Birds">
+<meta name="theme-color" content="#080d08">
+<title>Birds of Sri Lanka</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #080d08; --bg2: #0a0f0a; --bg3: #0f1a0f;
+    --border: #1a2e1a; --green-dim: #2a4a2a; --green-mid: #3a6a3a;
+    --green-bright: #7db87d; --green-light: #a8d0a8;
+    --text: #d4e8d4; --text-dim: #7a9a7a;
+    --serif: 'Playfair Display', Georgia, serif;
+    --mono: 'Space Mono', 'Courier New', monospace;
+  }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--mono); overflow: hidden; }
+  #app { display: flex; flex-direction: column; height: 100dvh; height: 100vh; }
+
+  /* HEADER */
+  #header { flex-shrink: 0; background: linear-gradient(180deg, #0a1a0a 0%, var(--bg) 100%); border-bottom: 1px solid var(--border); padding: 16px 18px 14px; }
+  .header-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+  .label-tag { font-family: var(--mono); font-size: 9px; letter-spacing: 4px; color: var(--green-mid); text-transform: uppercase; margin-bottom: 4px; }
+  h1 { font-family: var(--serif); font-size: 24px; font-weight: 900; color: #e8f5e8; line-height: 1.1; }
+  .stats-block { text-align: right; }
+  .stat-big { font-family: var(--serif); font-size: 36px; font-weight: 900; color: var(--green-bright); line-height: 1; }
+  .stat-label { font-size: 9px; letter-spacing: 2px; color: var(--green-dim); text-transform: uppercase; }
+  .stat-total { font-size: 11px; color: var(--green-mid); margin-top: 2px; }
+  .progress-wrap { margin-top: 2px; }
+  .progress-row { display: flex; justify-content: space-between; font-size: 9px; color: var(--green-mid); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 5px; }
+  .progress-pct { color: var(--green-bright); }
+  .progress-bar { height: 3px; background: var(--bg3); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--green-dim), var(--green-bright)); border-radius: 2px; transition: width 0.4s ease; }
+  .remaining { font-size: 9px; color: var(--green-dim); letter-spacing: 1px; margin-top: 4px; }
+
+  /* SEARCH */
+  #search-wrap { flex-shrink: 0; padding: 12px 18px 0; background: var(--bg); }
+  #search { width: 100%; padding: 10px 14px; background: var(--bg2); border: 1px solid var(--border); border-radius: 4px; color: var(--text); font-family: var(--mono); font-size: 12px; letter-spacing: 1px; appearance: none; -webkit-appearance: none; }
+  #search:focus { outline: none; border-color: var(--green-mid); }
+  #search::placeholder { color: var(--green-dim); }
+
+  /* CATEGORY PILLS */
+  #cats-wrap { flex-shrink: 0; padding: 10px 18px; background: var(--bg); overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  #cats-wrap::-webkit-scrollbar { display: none; }
+  #cats { display: flex; gap: 6px; width: max-content; }
+  .cat-pill { padding: 5px 11px; border-radius: 2px; border: 1px solid var(--border); background: transparent; color: var(--green-mid); font-family: var(--mono); font-size: 9px; letter-spacing: 1px; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: all 0.15s; }
+  .cat-pill.active { border-color: var(--green-mid); background: var(--bg3); color: var(--green-bright); }
+  .cat-pill .pill-count { opacity: 0.55; margin-left: 4px; }
+
+  /* LIST */
+  #list-wrap { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 18px 80px; }
+  .cat-section { margin-bottom: 24px; }
+  .cat-header { display: flex; align-items: center; gap: 10px; padding: 14px 0 8px; position: sticky; top: 0; background: var(--bg); z-index: 2; }
+  .cat-title { font-family: var(--serif); font-size: 14px; font-weight: 700; color: var(--green-light); white-space: nowrap; }
+  .cat-line { flex: 1; height: 1px; background: var(--border); }
+  .cat-num { font-size: 9px; color: var(--green-mid); letter-spacing: 1px; white-space: nowrap; }
+  .bird-row { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 3px; border-left: 2px solid transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.12s, border-color 0.12s; margin-bottom: 2px; }
+  .bird-row:active { background: var(--bg3); }
+  .bird-row.done { background: #0a180a; border-left-color: var(--green-dim); }
+  .check { width: 16px; height: 16px; border-radius: 2px; border: 1px solid var(--green-dim); background: transparent; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--text); transition: all 0.15s; }
+  .bird-row.done .check { background: var(--green-dim); border-color: var(--green-dim); }
+  .bird-name { font-size: 12px; letter-spacing: 0.4px; color: var(--text-dim); font-family: var(--mono); flex: 1; }
+  .bird-row.done .bird-name { font-family: var(--serif); font-style: italic; color: var(--green-bright); font-size: 13px; }
+  .captured-tag { font-size: 8px; letter-spacing: 2px; color: var(--green-dim); text-transform: uppercase; display: none; }
+  .bird-row.done .captured-tag { display: block; }
+  #empty { text-align: center; color: var(--green-dim); padding: 60px 0; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; display: none; }
+
+  /* FLOATING RESET BUTTON */
+  #reset-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 18px;
+    z-index: 100;
+    background: var(--bg3);
+    border: 1px solid var(--green-mid);
+    color: var(--green-bright);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 12px 18px;
+    border-radius: 3px;
+    cursor: pointer;
+    text-transform: uppercase;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.7);
+    -webkit-tap-highlight-color: transparent;
+  }
+  #reset-btn:active { background: #1a0a0a; border-color: #c0392b; color: #e74c3c; }
+
+  /* MODAL */
+  #modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 200; align-items: center; justify-content: center; }
+  #modal-overlay.show { display: flex; }
+  #modal { background: #0a1a0a; border: 1px solid var(--green-dim); border-radius: 4px; padding: 28px 24px; max-width: 280px; width: 90%; text-align: center; }
+  #modal h3 { font-family: var(--serif); font-size: 18px; color: var(--green-light); margin-bottom: 10px; }
+  #modal p { font-size: 11px; color: var(--green-mid); letter-spacing: 1px; line-height: 1.6; margin-bottom: 22px; }
+  .modal-btns { display: flex; gap: 10px; }
+  .modal-btns button { flex: 1; padding: 10px; border-radius: 2px; font-family: var(--mono); font-size: 10px; letter-spacing: 2px; cursor: pointer; text-transform: uppercase; -webkit-tap-highlight-color: transparent; }
+  #modal-cancel { background: transparent; border: 1px solid var(--green-dim); color: var(--green-mid); }
+  #modal-confirm { background: #2a0a0a; border: 1px solid #c0392b; color: #e74c3c; }
+
+  /* TOAST */
+  #toast { position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--bg3); border: 1px solid var(--green-dim); color: var(--green-bright); font-family: var(--mono); font-size: 10px; letter-spacing: 2px; padding: 8px 18px; border-radius: 2px; transition: transform 0.3s ease; z-index: 100; white-space: nowrap; pointer-events: none; }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="header">
+    <div class="header-top">
+      <div>
+        <div class="label-tag">Field Record</div>
+        <h1>Birds of<br>Sri Lanka</h1>
+      </div>
+      <div class="stats-block">
+        <div class="stat-big" id="count">0</div>
+        <div class="stat-label">photographed</div>
+        <div class="stat-total">of <span id="total">0</span> species</div>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-row"><span>Progress</span><span class="progress-pct" id="pct">0%</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="fill" style="width:0%"></div></div>
+      <div class="remaining" id="remaining"></div>
+    </div>
+  </div>
+
+  <div id="search-wrap">
+    <input type="search" id="search" placeholder="Search species..." autocomplete="off" autocorrect="off" spellcheck="false">
+  </div>
+
+  <div id="cats-wrap"><div id="cats"></div></div>
+
+  <div id="list-wrap">
+    <div id="list"></div>
+    <div id="empty">No species found</div>
+  </div>
+</div>
+
+<!-- Floating reload button -->
+<button id="reset-btn" onclick="showModal()">↺ Reload</button>
+
+<!-- Confirm modal -->
+<div id="modal-overlay">
+  <div id="modal">
+    <h3>Reload Captures?</h3>
+    <p>This will reload all your pre-saved birds. Any birds you've manually ticked since will be reset.</p>
+    <div class="modal-btns">
+      <button id="modal-cancel" onclick="hideModal()">Cancel</button>
+      <button id="modal-confirm" onclick="resetAndSeed()">Reload</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const BIRDS = {
+  "Endemic Species": ["Sri Lanka Junglefowl","Sri Lanka Blue Magpie","Sri Lanka Grey Hornbill","Sri Lanka Green Pigeon","Sri Lanka Lorikeet","Sri Lanka Hanging Parrot","Sri Lanka Woodpecker","Sri Lanka Thrush","Sri Lanka Scimitar Babbler","Sri Lanka Bush Warbler","Sri Lanka Spurfowl","Sri Lanka Whistling Thrush","Ashy-headed Laughingthrush","Yellow-eared Bulbul","Black-capped Bulbul","Sri Lanka White-eye","Spot-winged Thrush","Dull-blue Flycatcher","Sri Lanka Myna","Sri Lanka Drongo","Sri Lanka Frogmouth","Chestnut-backed Owlet","Sri Lanka Swallow","Layard's Parakeet","Crimson-fronted Barbet","Brown-capped Babbler","Legge's Flowerpecker","Sri Lanka Hill Myna","Red-faced Malkoha","Green-billed Coucal","Sri Lanka Bushlark","Sri Lanka Wood Pigeon","Serendib Scops Owl"],
+  "Raptors": ["Crested Serpent Eagle","Changeable Hawk-Eagle","Black-shouldered Kite","Brahminy Kite","White-bellied Sea Eagle","Osprey","Peregrine Falcon","Oriental Honey Buzzard","Crested Goshawk","Shikra","Besra","Black Eagle","Rufous-bellied Eagle","Mountain Hawk-Eagle","Booted Eagle","Grey-headed Fish Eagle","Pallas's Fish Eagle","Indian Spotted Eagle","Steppe Eagle","Eurasian Marsh Harrier","Montagu's Harrier","Pallid Harrier","Pied Falconet","Eurasian Kestrel","Red-necked Falcon","Amur Falcon","Laggar Falcon"],
+  "Waterbirds & Waders": ["Painted Stork","Asian Openbill","Purple Heron","Little Egret","Great White Pelican","Spot-billed Pelican","Great Egret","Intermediate Egret","Cattle Egret","Grey Heron","Black-headed Ibis","Eurasian Spoonbill","Lesser Flamingo","Greater Flamingo","Purple Swamphen","Watercock","White-breasted Waterhen","Common Moorhen","Eurasian Coot","Little Grebe","Great Crested Grebe","Indian Pond Heron","Striated Heron","Black-crowned Night Heron","Glossy Ibis"],
+  "Shorebirds & Gulls": ["Whimbrel","Dunlin","Little Stint","Common Sandpiper","Bar-tailed Godwit","Black-tailed Godwit","Common Redshank","Spotted Redshank","Greenshank","Wood Sandpiper","Green Sandpiper","Marsh Sandpiper","Curlew Sandpiper","Broad-billed Sandpiper","Ruff","Pacific Golden Plover","Grey Plover","Kentish Plover","Little Ringed Plover","Lesser Sand Plover","Greater Sand Plover","Eurasian Curlew","Black-winged Stilt","Pied Avocet","Pheasant-tailed Jacana","Brown-headed Gull","Black-headed Gull","Caspian Tern","Common Tern","Little Tern","Whiskered Tern"],
+  "Kingfishers & Bee-eaters": ["Common Kingfisher","Stork-billed Kingfisher","Pied Kingfisher","Blue-eared Kingfisher","Oriental Dwarf Kingfisher","White-throated Kingfisher","Blue-tailed Bee-eater","Chestnut-headed Bee-eater","Green Bee-eater","Blue-bearded Bee-eater"],
+  "Owls & Nightjars": ["Brown Fish Owl","Brown Wood Owl","Barn Owl","Spot-bellied Eagle-Owl","Indian Eagle-Owl","Jungle Owlet","Collared Scops Owl","Oriental Scops Owl","Indian Scops Owl","Short-eared Owl","Indian Nightjar","Jerdon's Nightjar","Large-tailed Nightjar","Savanna Nightjar"],
+  "Barbets & Woodpeckers": ["Crimson-fronted Barbet","Yellow-fronted Barbet","Brown-headed Barbet","Coppersmith Barbet","Brown-capped Pygmy Woodpecker","Yellow-crowned Woodpecker","Black-rumped Flameback","White-naped Woodpecker","Greater Flameback","Indian Roller","Dollarbird","Common Hoopoe","Malabar Pied Hornbill","Indian Grey Hornbill"],
+  "Pigeons & Doves": ["Rock Pigeon","Spotted Dove","Laughing Dove","Emerald Dove","Orange-breasted Green Pigeon","Pompadour Green Pigeon","Green Imperial Pigeon","Pied Imperial Pigeon","Little Green Pigeon"],
+  "Parakeets & Cuckoos": ["Rose-ringed Parakeet","Plum-headed Parakeet","Alexandrine Parakeet","Malabar Parakeet","Asian Koel","Common Hawk-Cuckoo","Banded Bay Cuckoo","Grey-bellied Cuckoo","Indian Cuckoo","Chestnut-winged Cuckoo","Pied Cuckoo","Sirkeer Malkoha","Blue-faced Malkoha","Greater Coucal"],
+  "Swallows & Swifts": ["Barn Swallow","Wire-tailed Swallow","Red-rumped Swallow","Sri Lanka Swallow","Common Swift","Asian Palm Swift","Little Swift","Fork-tailed Swift"],
+  "Sunbirds & Minivets": ["Purple Sunbird","Loten's Sunbird","Purple-rumped Sunbird","Crimson-backed Sunbird","Small Minivet","Scarlet Minivet","Orange Minivet"],
+  "Flycatchers & Warblers": ["Asian Paradise Flycatcher","Tickell's Blue Flycatcher","Indian Blue Robin","Dull-blue Flycatcher","Verditer Flycatcher","Brown-breasted Flycatcher","Asian Brown Flycatcher","Common Tailorbird","Dark-fronted Babbler","Brown-capped Babbler","Sri Lanka Scimitar Babbler","Orange-billed Babbler","Yellow-billed Babbler","Ashy-headed Laughingthrush","Jungle Babbler","Common Iora","Marshall's Iora"],
+  "Thrushes & Mynas": ["Spot-winged Thrush","Sri Lanka Whistling Thrush","Sri Lanka Thrush","Orange-headed Thrush","Scaly Thrush","Sri Lanka Myna","Sri Lanka Hill Myna","Common Myna","Bank Myna","Jungle Myna","Brahminy Starling","Rosy Starling","Asian Pied Starling"],
+  "Bulbuls & Drongos": ["Yellow-eared Bulbul","Black-capped Bulbul","Red-vented Bulbul","Square-tailed Bulbul","Black Drongo","Ashy Drongo","Bronzed Drongo","Sri Lanka Drongo","Greater Racket-tailed Drongo","Black-hooded Oriole","Indian Golden Oriole","Eurasian Golden Oriole"],
+  "Larks, Pipits & Munias": ["Ashy-crowned Sparrow Lark","Sri Lanka Bushlark","Oriental Skylark","Paddyfield Pipit","Tree Pipit","Olive-backed Pipit","Yellow Wagtail","Citrine Wagtail","White Wagtail","Grey Wagtail","House Sparrow","Eurasian Tree Sparrow","Scaly-breasted Munia","Tricoloured Munia","White-rumped Munia","Indian Silverbill","Red Avadavat"],
+  "Other Species": ["Jacobin Cuckoo","Indian Pitta","Indian Peafowl","Oriental Magpie-Robin","Oriental Darter","Lesser Adjutant Stork","Swinhoe's Snipe","Lesser Whistling Duck","Plain Flowerpecker"]
+};
+
+const STORAGE_KEY = "sl-birds-v1";
+const SEED_KEY = "sl-birds-seed-v4";
+const ALL_CATS = Object.keys(BIRDS);
+const TOTAL = Object.values(BIRDS).flat().length;
+
+let photographed = {};
+let activeCategory = "All";
+let searchQ = "";
+
+const PREPOPULATED = [
+  "Asian Koel","Black-headed Ibis","Black-hooded Oriole","Blue-tailed Bee-eater",
+  "Brahminy Kite","Brown Fish Owl","Brown-headed Barbet","Changeable Hawk-Eagle",
+  "Chestnut-headed Bee-eater","Common Kingfisher","Common Tailorbird",
+  "Crested Serpent Eagle","Black-rumped Flameback","Greater Coucal",
+  "Green Bee-eater","Grey-headed Fish Eagle","Sri Lanka Grey Hornbill","Indian Nightjar",
+  "Indian Roller","Orange-headed Thrush","Oriental Honey Buzzard",
+  "Osprey","Painted Stork","Asian Paradise Flycatcher","Pheasant-tailed Jacana",
+  "Pied Kingfisher","Legge's Flowerpecker","Purple Swamphen","Purple-rumped Sunbird",
+  "Rose-ringed Parakeet","Rosy Starling","Shikra","White-bellied Sea Eagle",
+  "Loten's Sunbird","Jacobin Cuckoo","Indian Pitta","Indian Peafowl",
+  "Oriental Magpie-Robin","Oriental Darter","Lesser Adjutant Stork",
+  "Swinhoe's Snipe","Lesser Whistling Duck","Plain Flowerpecker"
+];
+
+// Load + seed
+try {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) photographed = JSON.parse(saved);
+} catch(e) {}
+
+if (!localStorage.getItem(SEED_KEY)) {
+  PREPOPULATED.forEach(b => photographed[b] = true);
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(photographed));
+    localStorage.setItem(SEED_KEY, "1");
+  } catch(e) {}
+}
+
+function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(photographed)); } catch(e) {} }
+function count() { return Object.keys(photographed).length; }
+function catCount(cat) { return BIRDS[cat].filter(b => photographed[b]).length; }
+
+// Modal
+function showModal() { document.getElementById("modal-overlay").classList.add("show"); }
+function hideModal() { document.getElementById("modal-overlay").classList.remove("show"); }
+function resetAndSeed() {
+  try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(SEED_KEY); } catch(e) {}
+  photographed = {};
+  PREPOPULATED.forEach(b => photographed[b] = true);
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(photographed)); localStorage.setItem(SEED_KEY, "1"); } catch(e) {}
+  hideModal();
+  updateStats(); renderCats(); renderList();
+  showToast("Birds reloaded ✓");
+}
+
+// Toast
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+function updateStats() {
+  const n = count();
+  const pct = Math.round((n / TOTAL) * 100);
+  document.getElementById("count").textContent = n;
+  document.getElementById("total").textContent = TOTAL;
+  document.getElementById("pct").textContent = pct + "%";
+  document.getElementById("fill").style.width = pct + "%";
+  document.getElementById("remaining").textContent = (TOTAL - n) + " species remaining";
+}
+
+function renderCats() {
+  const cats = document.getElementById("cats");
+  cats.innerHTML = "";
+  const all = document.createElement("button");
+  all.className = "cat-pill" + (activeCategory === "All" ? " active" : "");
+  all.innerHTML = `ALL <span class="pill-count">${count()}/${TOTAL}</span>`;
+  all.onclick = () => { activeCategory = "All"; renderCats(); renderList(); };
+  cats.appendChild(all);
+  ALL_CATS.forEach(cat => {
+    const btn = document.createElement("button");
+    btn.className = "cat-pill" + (activeCategory === cat ? " active" : "");
+    const shortName = cat.length > 14 ? cat.slice(0, 13) + "…" : cat;
+    btn.innerHTML = `${shortName.toUpperCase()} <span class="pill-count">${catCount(cat)}/${BIRDS[cat].length}</span>`;
+    btn.onclick = () => { activeCategory = cat; renderCats(); renderList(); };
+    cats.appendChild(btn);
+  });
+}
+
+function renderList() {
+  const list = document.getElementById("list");
+  const empty = document.getElementById("empty");
+  list.innerHTML = "";
+  const q = searchQ.toLowerCase();
+  let anyResult = false;
+  const catsToShow = activeCategory === "All" ? ALL_CATS : [activeCategory];
+  catsToShow.forEach(cat => {
+    const birds = BIRDS[cat].filter(b => b.toLowerCase().includes(q));
+    if (!birds.length) return;
+    anyResult = true;
+    const section = document.createElement("div");
+    section.className = "cat-section";
+    const header = document.createElement("div");
+    header.className = "cat-header";
+    header.innerHTML = `<div class="cat-title">${cat}</div><div class="cat-line"></div><div class="cat-num" id="cn-${cat.replace(/\W/g,'')}">${catCount(cat)}/${BIRDS[cat].length}</div>`;
+    section.appendChild(header);
+    birds.forEach(bird => {
+      const row = document.createElement("div");
+      const done = !!photographed[bird];
+      row.className = "bird-row" + (done ? " done" : "");
+      row.innerHTML = `<div class="check">${done ? "✓" : ""}</div><div class="bird-name">${bird}</div><div class="captured-tag">captured</div>`;
+      row.addEventListener("click", () => {
+        if (photographed[bird]) { delete photographed[bird]; showToast("Removed: " + bird); }
+        else { photographed[bird] = true; showToast("Captured: " + bird); }
+        save(); updateStats(); renderCats();
+        const nowDone = !!photographed[bird];
+        row.className = "bird-row" + (nowDone ? " done" : "");
+        row.querySelector(".check").textContent = nowDone ? "✓" : "";
+        const cnEl = document.getElementById("cn-" + cat.replace(/\W/g,''));
+        if (cnEl) cnEl.textContent = catCount(cat) + "/" + BIRDS[cat].length;
+      });
+      section.appendChild(row);
+    });
+    list.appendChild(section);
+  });
+  empty.style.display = anyResult ? "none" : "block";
+}
+
+document.getElementById("search").addEventListener("input", function() { searchQ = this.value; renderList(); });
+
+updateStats(); renderCats(); renderList();
+</script>
+</body>
+</html>
